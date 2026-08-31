@@ -1,0 +1,21 @@
+{
+  "name": "llm-wiki",
+  "private": true,
+  "scripts": {
+    "capture:teams": "node scripts/capture-teams.mjs",
+    "download:attachments": "node scripts/download-attachments.mjs",
+    "download:gamma": "node scripts/download-gamma.mjs",
+    "extract:text": "node scripts/extract-text.mjs",
+    "compile:topics": "node scripts/compile-topic-drafts.mjs",
+    "plan:coverage": "node scripts/generate-topic-coverage.mjs",
+    "teams:browser": "node scripts/start-teams-browser.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.55.0"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "mammoth": "^1.12.2",
+    "pdf-parse": "^2.4.5"
+  }
+}

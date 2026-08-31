@@ -1,0 +1,33 @@
+# 2025-08-26 Context Engineering
+
+- Message ID: reply-chain-summary-1751621571376
+- Author: Ben Tan
+- Posted: 2025-07-04T09:32:51.376Z
+- Presentation sources: 0
+
+## Links
+
+- [https://blog.langchain.com/context-engineering-for-agents/](https://blog.langchain.com/context-engineering-for-agents/)
+- [20250826_Ben_ContextEngineering](https://esriis.sharepoint.com/:f:/s/beijing/ErfSex86hUdPtq19cqZz3JUBNnA3lB1pXER9Ipgie8tedA?e=K1LYcV&xsdata=MDV8MDJ8fDY2ZGZkOTNiYmUzOTRiMDgxM2JjMDhkZGU0NTA3NmE0fGFlZTZlM2M5NzExZTRjN2NiZDI3MDRmMjMwN2RiMjBkfDB8MHw2Mzg5MTc3NTYzOTU0NTk1MTZ8VW5rbm93bnxWR1ZoYlhOVFpXTjFjbWwwZVZObGNuWnBZMlY4ZXlKRFFTSTZJbFJsWVcxelgwRlVVRk5sY25acFkyVmZVMUJQVEU5R0lpd2lWaUk2SWpBdU1DNHdNREF3SWl3aVVDSTZJbGRwYmpNeUlpd2lRVTRpT2lKUGRHaGxjaUlzSWxkVUlqb3hNWDA9fDF8TDNSbFlXMXpMekU1T21RME9EVTFaRFExTURFMFpqUmtaRGxpTURVNE1Ea3hNV1V3Tm1JeE1USmpRSFJvY21WaFpDNXphM2x3WlM5amFHRnVibVZzY3k4eE9Ub3hObU5qT0dReU1qZGtOek0wTkRVM09URXlOV0kyTVRFM1ltUmhNV0kyWlVCMGFISmxZV1F1YzJ0NWNHVXZiV1Z6YzJGblpYTXZNVGMxTVRZeU1UVTNNVE0zTmc9PXwwZjMyMGMwMGMwMzY0N2MzYjFhNjA4ZGRlNDUwNzZhMXw1NDgwZDY3MDIwNTQ0YzRkOGI4YmFiYjZiM2E4NTkyNQ%3D%3D&sdata=L243TmJHc3lWOVZTUEdFODJtY1M1ZUE4Vyt0WjJDdGh4Znd4TlQyMjZKVT0%3D&ovuser=aee6e3c9-711e-4c7c-bd27-04f2307db20d%2Call13636%40esri.com)
+- [20250826_Ben_ContextEngineering](https://esriis.sharepoint.com/:f:/s/beijing/ErfSex86hUdPtq19cqZz3JUBNnA3lB1pXER9Ipgie8tedA?e=K1LYcV&xsdata=MDV8MDJ8fGY3ZWVkNWU1ZDMyNzQ1ODQ5ZTkyMDhkZGU0NTBiMTJifGFlZTZlM2M5NzExZTRjN2NiZDI3MDRmMjMwN2RiMjBkfDB8MHw2Mzg5MTc3NTczNzc0MjA5NDZ8VW5rbm93bnxWR1ZoYlhOVFpXTjFjbWwwZVZObGNuWnBZMlY4ZXlKRFFTSTZJbFJsWVcxelgwRlVVRk5sY25acFkyVmZVMUJQVEU5R0lpd2lWaUk2SWpBdU1DNHdNREF3SWl3aVVDSTZJbGRwYmpNeUlpd2lRVTRpT2lKUGRHaGxjaUlzSWxkVUlqb3hNWDA9fDF8TDNSbFlXMXpMekU1T21RME9EVTFaRFExTURFMFpqUmtaRGxpTURVNE1Ea3hNV1V3Tm1JeE1USmpRSFJvY21WaFpDNXphM2x3WlM5amFHRnVibVZzY3k4eE9Ub3hObU5qT0dReU1qZGtOek0wTkRVM09URXlOV0kyTVRFM1ltUmhNV0kyWlVCMGFISmxZV1F1YzJ0NWNHVXZiV1Z6YzJGblpYTXZNVGMxTmpFM09Ea3pOall4TlE9PXw3ODEwZmU1ZDFkNDQ0MjA3N2VmNDA4ZGRlNDUwYjEyYnw5ZDMyMmRhYWM0NWM0NjVjOWEwNGRjOGJlZjUwNjk5Zg%3D%3D&sdata=S1hNdGNPY0lQejNHNW4vSkh1ZTVzRUZBRzdOdUlQUDAyOTNKREhwZWlwdz0%3D&ovuser=aee6e3c9-711e-4c7c-bd27-04f2307db20d%2Call13636%40esri.com)
+- [https://www.bilibili.com/video/BV1dme9zUEm4/?share_source=copy_web&vd_source=8066ad15da588e258c325b5fe6f5ddd9](https://www.bilibili.com/video/BV1dme9zUEm4/?share_source=copy_web&vd_source=8066ad15da588e258c325b5fe6f5ddd9)
+
+## Attachments
+
+
+## Raw Message
+
+2025-08-26 Context Engineering
+Description:
+Agents need context to perform tasks. Context engineering is the art and science of filling the context window with just the right information at each step of an agent’s trajectory. During this tech share, we break down some common strategies — write, select, compress, and isolate — for context engineering by reviewing various popular agents and papers.
+Outline:
+The Problem: Why Prompts Aren’t Enough?
+Context Engineering: Beyond Prompt Crafting
+Implementing Context Engineering: Tools & Patterns
+Live Demo
+Resource link:
+https://blog.langchain.com/context-engineering-for-agents/
+Presentation language:
+This presentation will be in Chinese.
+Presentation link:
+20250826_Ben_ContextEngineering
