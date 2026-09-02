@@ -1,16 +1,21 @@
 {
-  "name": "llm-wiki",
+  "name": "tech-share-wiki",
   "private": true,
   "scripts": {
+    "wiki": "wiki",
+    "wiki:raw": "wiki raw",
+    "wiki:ingest": "wiki ingest",
+    "wiki:query": "wiki query",
+    "wiki:lint": "wiki lint",
+    "wiki:list": "wiki list",
     "capture:teams": "node scripts/capture-teams.mjs",
     "download:attachments": "node scripts/download-attachments.mjs",
     "download:gamma": "node scripts/download-gamma.mjs",
     "extract:text": "node scripts/extract-text.mjs",
-    "compile:topics": "node scripts/compile-topic-drafts.mjs",
-    "plan:coverage": "node scripts/generate-topic-coverage.mjs",
     "teams:browser": "node scripts/start-teams-browser.mjs"
   },
   "devDependencies": {
+    "llm-wiki": "^0.1.3",
     "playwright": "^1.55.0"
   },
   "dependencies": {

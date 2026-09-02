@@ -6,7 +6,8 @@ import mammoth from "mammoth";
 import JSZip from "jszip";
 
 const force = process.argv.includes("--force");
-const outputRoot = resolve("docs/sources/tech-share");
+const outputRoot = resolve("raw/untracked/tech-share");
+const ingestedRoot = resolve("raw/ingested/tech-share");
 const rawPath = resolve("data/teams/raw/tech-share.json");
 const filesManifestPath = resolve("data/teams/files/download-manifest.json");
 const gammaManifestPath = resolve("data/teams/gamma/gamma-manifest.json");
@@ -41,11 +42,15 @@ function slugFor(value) {
     .slice(0, 120) || "untitled";
 }
 
-function outputDirectoryFor(message) {
+function sourceDirectoryNameFor(message) {
   const postedDate = typeof message.postedAt === "string" ? message.postedAt.slice(0, 10) : "unknown-date";
   const title = titleFor(message);
   const hash = createHash("sha256").update(message.id ?? title).digest("hex").slice(0, 8);
-  return resolve(outputRoot, `${postedDate}-${slugFor(title)}--${hash}`);
+  return `${postedDate}-${slugFor(title)}--${hash}`;
+}
+
+function outputDirectoryFor(root, message) {
+  return resolve(root, sourceDirectoryNameFor(message));
 }
 
 function normalizeText(text) {
@@ -166,6 +171,9 @@ function messageMarkdown(message, files) {
     `- Message ID: ${message.id ?? ""}`,
     `- Author: ${message.author ?? ""}`,
     `- Posted: ${message.postedAt ?? ""}`,
+    `- Last seen: ${message.lastSeenAt ?? ""}`,
+    `- Last changed: ${message.lastChangedAt ?? ""}`,
+    `- Content hash: ${message.contentHash ?? ""}`,
     `- Presentation sources: ${files.length}`,
     "",
     "## Links",
@@ -207,6 +215,7 @@ const summary = {
   messagesScanned: messages.length,
   messageDirectories: 0,
   messageOnlyDirectories: 0,
+  skippedAlreadyIngested: 0,
   filesConsidered: 0,
   presentationFilesWritten: 0,
   presentationFilesSkippedExisting: 0,
@@ -217,11 +226,18 @@ const manifest = { capturedAt: new Date().toISOString(), outputRoot: relative(pr
 
 for (const message of messages) {
   const files = filesForMessage(message, filesManifest, gammaManifest);
-  const messageDirectory = outputDirectoryFor(message);
+  const messageDirectory = outputDirectoryFor(outputRoot, message);
+  const ingestedMessagePath = resolve(outputDirectoryFor(ingestedRoot, message), "message.md");
+  const nextMessageMarkdown = messageMarkdown(message, files);
+  const existingIngestedMessage = await readFile(ingestedMessagePath, "utf8").catch(() => null);
+  if (!force && existingIngestedMessage?.trim() === nextMessageMarkdown.trim()) {
+    summary.skippedAlreadyIngested += 1;
+    continue;
+  }
   const messagePath = resolve(messageDirectory, "message.md");
   const presentationPath = resolve(messageDirectory, "presentation.md");
   await mkdir(messageDirectory, { recursive: true });
-  await writeAtomic(messagePath, messageMarkdown(message, files));
+  await writeAtomic(messagePath, nextMessageMarkdown);
   summary.messageDirectories += 1;
 
   const entry = {

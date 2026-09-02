@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
@@ -112,6 +113,44 @@ function betterAttachment(existing, next) {
   return existing;
 }
 
+function contentComparable(message) {
+  return {
+    id: message.id ?? null,
+    author: message.author ?? null,
+    postedAt: message.postedAt ?? null,
+    text: message.text ?? "",
+    links: (Array.isArray(message.links) ? message.links : [])
+      .map((link) => ({ text: link.text ?? "", href: link.href ?? "" }))
+      .sort((left, right) => `${left.href}\n${left.text}`.localeCompare(`${right.href}\n${right.text}`)),
+    attachments: (Array.isArray(message.attachments) ? message.attachments : [])
+      .map((attachment) => ({
+        name: attachment.name ?? "",
+        href: attachment.href ?? "",
+        source: attachment.source ?? "",
+      }))
+      .sort((left, right) => `${left.href}\n${left.name}`.localeCompare(`${right.href}\n${right.name}`)),
+    replies: (Array.isArray(message.replies) ? message.replies : [])
+      .map((reply) => ({ author: reply.author ?? "", text: reply.text ?? "" })),
+  };
+}
+
+function contentHashFor(message) {
+  return createHash("sha256").update(JSON.stringify(contentComparable(message))).digest("hex");
+}
+
+function withCaptureMetadata(message, existing, capturedAt) {
+  const contentHash = contentHashFor(message);
+  const previousContentHash = existing?.contentHash ?? (existing ? contentHashFor(existing) : null);
+  const changed = previousContentHash !== contentHash;
+  return {
+    ...message,
+    contentHash,
+    firstCapturedAt: existing?.firstCapturedAt ?? existing?.capturedAt ?? capturedAt,
+    lastSeenAt: capturedAt,
+    lastChangedAt: changed ? capturedAt : existing?.lastChangedAt ?? capturedAt,
+  };
+}
+
 let browser;
 try {
   browser = await chromium.connectOverCDP("http://127.0.0.1:9222");
@@ -155,16 +194,17 @@ const maxBoundaryWaits = 8;
 
 async function flushArchive() {
   if (snapshots.length === 0) return;
+  const capturedAt = new Date().toISOString();
   for (const message of snapshots.splice(0)) {
     const existingIndex = archiveIndexById.get(message.id);
     if (existingIndex === undefined) {
       archiveIndexById.set(message.id, archive.messages.length);
-      archive.messages.push(message);
+      archive.messages.push(withCaptureMetadata(message, null, capturedAt));
     } else {
-      archive.messages[existingIndex] = message;
+      archive.messages[existingIndex] = withCaptureMetadata(message, archive.messages[existingIndex], capturedAt);
     }
   }
-  archive.updatedAt = new Date().toISOString();
+  archive.updatedAt = capturedAt;
   archive.channelUrl = channelUrl;
   const temporaryPath = `${outputPath}.tmp`;
   await writeFile(temporaryPath, `${JSON.stringify(archive, null, 2)}\n`);
