@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { basename, extname, relative, resolve } from "node:path";
+import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { basename, extname, join, relative, resolve } from "node:path";
 import { PDFParse } from "pdf-parse";
 import mammoth from "mammoth";
 import JSZip from "jszip";
@@ -59,6 +59,40 @@ function normalizeText(text) {
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+function stableMessageMarkdown(markdown) {
+  return markdown
+    .replace(/^- (?:Last seen|Last changed|Content hash):.*$/gm, "")
+    .replace(/\r\n/g, "\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{2,}/g, "\n")
+    .trim();
+}
+
+function messageIdForMarkdown(markdown) {
+  return markdown.match(/^- Message ID:\s*(.+)$/m)?.[1]?.trim() || null;
+}
+
+async function indexIngestedMessages(root) {
+  const byMessageId = new Map();
+  async function visit(directory) {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const path = join(directory, entry.name);
+      if (entry.isDirectory()) await visit(path);
+      if (entry.isFile() && entry.name === "message.md") {
+        const markdown = await readFile(path, "utf8").catch(() => null);
+        if (markdown) {
+          const messageId = messageIdForMarkdown(markdown);
+          if (messageId) byMessageId.set(messageId, markdown);
+        }
+      }
+    }
+  }
+  await visit(root).catch((error) => {
+    if (error.code !== "ENOENT") throw error;
+  });
+  return byMessageId;
 }
 
 async function extractPdf(filePath) {
@@ -171,9 +205,6 @@ function messageMarkdown(message, files) {
     `- Message ID: ${message.id ?? ""}`,
     `- Author: ${message.author ?? ""}`,
     `- Posted: ${message.postedAt ?? ""}`,
-    `- Last seen: ${message.lastSeenAt ?? ""}`,
-    `- Last changed: ${message.lastChangedAt ?? ""}`,
-    `- Content hash: ${message.contentHash ?? ""}`,
     `- Presentation sources: ${files.length}`,
     "",
     "## Links",
@@ -216,6 +247,8 @@ const summary = {
   messageDirectories: 0,
   messageOnlyDirectories: 0,
   skippedAlreadyIngested: 0,
+  stableDuplicatesRemoved: 0,
+  incrementalMessages: 0,
   filesConsidered: 0,
   presentationFilesWritten: 0,
   presentationFilesSkippedExisting: 0,
@@ -223,17 +256,26 @@ const summary = {
   filesFailed: 0,
 };
 const manifest = { capturedAt: new Date().toISOString(), outputRoot: relative(process.cwd(), outputRoot), entries: [] };
+const ingestedMessagesById = await indexIngestedMessages(ingestedRoot);
 
 for (const message of messages) {
   const files = filesForMessage(message, filesManifest, gammaManifest);
   const messageDirectory = outputDirectoryFor(outputRoot, message);
   const ingestedMessagePath = resolve(outputDirectoryFor(ingestedRoot, message), "message.md");
   const nextMessageMarkdown = messageMarkdown(message, files);
-  const existingIngestedMessage = await readFile(ingestedMessagePath, "utf8").catch(() => null);
-  if (!force && existingIngestedMessage?.trim() === nextMessageMarkdown.trim()) {
+  const existingIngestedMessage =
+    ingestedMessagesById.get(message.id) ??
+    await readFile(ingestedMessagePath, "utf8").catch(() => null);
+  if (!force && existingIngestedMessage &&
+      stableMessageMarkdown(existingIngestedMessage) === stableMessageMarkdown(nextMessageMarkdown)) {
     summary.skippedAlreadyIngested += 1;
+    if (resolve(messageDirectory) !== resolve(outputDirectoryFor(ingestedRoot, message))) {
+      await rm(messageDirectory, { recursive: true, force: true });
+      summary.stableDuplicatesRemoved += 1;
+    }
     continue;
   }
+  summary.incrementalMessages += 1;
   const messagePath = resolve(messageDirectory, "message.md");
   const presentationPath = resolve(messageDirectory, "presentation.md");
   await mkdir(messageDirectory, { recursive: true });

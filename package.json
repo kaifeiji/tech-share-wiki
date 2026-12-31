@@ -8,6 +8,7 @@
     "wiki:query": "wiki query",
     "wiki:lint": "wiki lint",
     "wiki:list": "wiki list",
+    "wiki:copilot-proxy": "node scripts/copilot-openai-proxy.mjs",
     "capture:teams": "node scripts/capture-teams.mjs",
     "download:attachments": "node scripts/download-attachments.mjs",
     "download:gamma": "node scripts/download-gamma.mjs",
@@ -15,6 +16,7 @@
     "teams:browser": "node scripts/start-teams-browser.mjs"
   },
   "devDependencies": {
+    "@github/copilot": "^1.0.129",
     "llm-wiki": "^0.1.3",
     "playwright": "^1.55.0"
   },

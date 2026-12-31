@@ -64,14 +64,20 @@ This skill prepares Tech Share material for the existing `llm-wiki` CLI. It does
    npm run extract:text
    ```
 
-   Use `npm run extract:text -- --force` only when intentionally regenerating raw source Markdown. The extractor skips sources whose generated `message.md` exactly matches the already ingested source; changed messages or newly added attachments are written back to `raw/untracked/tech-share/`.
+   Use `npm run extract:text -- --force` only when intentionally regenerating raw source Markdown.
+
+   The extractor compares each captured message by stable `Message ID` identity and ignores capture-only metadata (`Last seen`, `Last changed`, `Content hash`) so a re-capture does not enqueue the full history. It removes stable duplicate directories already under `raw/ingested/tech-share/` and writes only new or materially changed messages to `raw/untracked/tech-share/`, then replaces the pending manifest with that incremental set.
 
 7. Inspect pending raw files, then ingest with `llm-wiki`:
 
    ```powershell
    npm run wiki:list -- raw
-   npm run wiki:ingest -- --all
+   npm run wiki:ingest -- "tech-share/<message-directory>/message.md" -y
    ```
+
+   Default to a single pending source or an explicit list of only newly changed sources. `wiki ingest` expects a path relative to `raw/`, not `raw/untracked/`. Do not use `--all` when `raw/untracked/` has been used before; it can re-ingest historical sources.
+
+   For Copilot-backed ingestion, start `npm run wiki:copilot-proxy` and keep it running. `.wikirc.yaml` may point to `http://127.0.0.1:31842/v1` with a dummy local `apiKey`; the proxy forwards prompts to the logged-in GitHub Copilot CLI and requires no external API key. Do not fall back to `--all`, and do not move or delete pending sources unless `wiki ingest` reports a successful ingest.
 
 8. Run a free structural check:
 
